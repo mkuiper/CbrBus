@@ -134,4 +134,4 @@ This document records the architectural decisions, algorithms, and design choice
 
 *   **Decision:** Bake street geometry from Transport Canberra's published transit KML and store a separate `reverseGeometry` for return travel.
 *   **Rationale:** Generic car routing selected streets that buses do not use, while reversing one outbound polyline could not represent one-way streets or direction-dependent turns. This is visible on R6 around Kingston Shops when travelling toward the CBD.
-*   **Runtime behavior:** The primary `geometry` remains the visible corridor. Bus markers use `geometry` from `from` to `to` and `reverseGeometry` from `to` to `from`.
+*   **Runtime behavior:** The primary `geometry` is the solid corridor and `reverseGeometry` is a finer dashed overlay. Bus markers use `geometry` from `from` to `to` and `reverseGeometry` from `to` to `from`.

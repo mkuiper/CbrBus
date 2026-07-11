@@ -21,7 +21,7 @@ Each physical link can contain both:
 
 The two arrays are deliberately not assumed to be reversals. For example, R6 uses slightly different streets and turns around Kingston on its return journey toward the CBD. Bus animation selects the matching directional geometry automatically.
 
-The visible corridor line uses `geometry`; moving buses use either directional shape as appropriate.
+The map draws `geometry` as the main corridor and overlays `reverseGeometry` with a finer dashed line. Moving buses use the matching directional shape.
 
 ## Refreshing geometry
 
