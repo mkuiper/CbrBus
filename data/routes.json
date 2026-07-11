@@ -1,0 +1,83 @@
+[
+  {
+    "id": "R2",
+    "name": "Rapid 2 (Belconnen - Fyshwick via Wentworth Ave)",
+    "num": "R2",
+    "color": "#009639",
+    "path": [
+      "Belconnen",
+      "Civic",
+      "Parkes",
+      "Barton",
+      "Kingston_Station",
+      "Fyshwick"
+    ],
+    "frequency": 15,
+    "offset": 0,
+    "speed": 42
+  },
+  {
+    "id": "R6",
+    "name": "Rapid 6 (Belconnen - Woden via Kingston & Canberra Hospital)",
+    "num": "R6",
+    "color": "#7a2b82",
+    "path": [
+      "Belconnen",
+      "Civic",
+      "Parkes",
+      "Barton",
+      "Kingston_Shops",
+      "Griffith",
+      "Narrabundah",
+      "Canberra_Hospital",
+      "Woden"
+    ],
+    "frequency": 15,
+    "offset": 5,
+    "speed": 40
+  },
+  {
+    "id": "56",
+    "name": "Local 56 (Civic - Fyshwick via Red Hill & Kingston)",
+    "num": "56",
+    "color": "#005ea6",
+    "path": [
+      "Civic",
+      "Fyshwick"
+    ],
+    "frequency": 30,
+    "offset": 10,
+    "speed": 35
+  },
+  {
+    "id": "R3",
+    "name": "Rapid 3 (Belconnen - Airport via Russell)",
+    "num": "R3",
+    "color": "#eab308",
+    "path": [
+      "Belconnen",
+      "Civic",
+      "Russell",
+      "Airport"
+    ],
+    "frequency": 15,
+    "offset": 5,
+    "speed": 40
+  },
+  {
+    "id": "R4",
+    "name": "Rapid 4 (Belconnen - Tuggeranong via Woden & City)",
+    "num": "R4",
+    "color": "#3b82f6",
+    "path": [
+      "Tuggeranong",
+      "Mawson",
+      "Woden",
+      "Civic",
+      "Belconnen"
+    ],
+    "frequency": 15,
+    "offset": 0,
+    "speed": 45
+  }
+]

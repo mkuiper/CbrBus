@@ -1,0 +1,104 @@
+{
+  "Belconnen": {
+    "id": "Belconnen",
+    "name": "Belconnen Interchange",
+    "lat": -35.239779,
+    "lng": 149.069179
+  },
+  "Civic": {
+    "id": "Civic",
+    "name": "City Interchange",
+    "lat": -35.278552,
+    "lng": 149.130596
+  },
+  "Woden": {
+    "id": "Woden",
+    "name": "Woden Interchange",
+    "lat": -35.343484,
+    "lng": 149.087318
+  },
+  "Parkes": {
+    "id": "Parkes",
+    "name": "National Library (Parkes)",
+    "lat": -35.297957,
+    "lng": 149.129267
+  },
+  "Barton": {
+    "id": "Barton",
+    "name": "Barton (Kings Ave)",
+    "lat": -35.306076,
+    "lng": 149.133149
+  },
+  "Kingston_Shops": {
+    "id": "Kingston_Shops",
+    "name": "Kingston Shops (Eyre St)",
+    "lat": -35.316625,
+    "lng": 149.141813
+  },
+  "Kingston_Station": {
+    "id": "Kingston_Station",
+    "name": "Kingston Station (Wentworth Ave)",
+    "lat": -35.319524,
+    "lng": 149.148638
+  },
+  "Narrabundah": {
+    "id": "Narrabundah",
+    "name": "Narrabundah (Kootara Cres)",
+    "lat": -35.332518,
+    "lng": 149.154712
+  },
+  "Fyshwick": {
+    "id": "Fyshwick",
+    "name": "Fyshwick Outlet Centre",
+    "lat": -35.338688,
+    "lng": 149.182785
+  },
+  "Jerrabomberra_Ave": {
+    "id": "Jerrabomberra_Ave",
+    "name": "Jerrabomberra Ave (Narrabundah)",
+    "lat": -35.334,
+    "lng": 149.155
+  },
+  "Manuka": {
+    "id": "Manuka",
+    "name": "Manuka (Captain Cook Cres)",
+    "lat": -35.321,
+    "lng": 149.136
+  },
+  "Griffith": {
+    "id": "Griffith",
+    "name": "Griffith Shops (Stuart St)",
+    "lat": -35.328656,
+    "lng": 149.142124
+  },
+  "Canberra_Hospital": {
+    "id": "Canberra_Hospital",
+    "name": "Canberra Hospital (Yamba Dr)",
+    "lat": -35.346484,
+    "lng": 149.09975
+  },
+  "Russell": {
+    "id": "Russell",
+    "name": "Russell (Defence Offices)",
+    "lat": -35.297298,
+    "lng": 149.150267
+  },
+  "Airport": {
+    "id": "Airport",
+    "name": "Canberra Airport",
+    "lat": -35.307607,
+    "lng": 149.189463
+  },
+  "Tuggeranong": {
+    "id": "Tuggeranong",
+    "name": "Tuggeranong Interchange",
+    "lat": -35.414955,
+    "lng": 149.06608
+  },
+  "Mawson": {
+    "id": "Mawson",
+    "name": "Mawson (Athllon Dr)",
+    "lat": -35.37,
+    "lng": 149.09
+  }
+}

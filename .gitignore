@@ -1,0 +1,18 @@
+# OS generated files
+.DS_Store
+Thumbs.db
+db.json
+
+# Editor / IDE settings
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+
+# Local servers / temporary files
+*.log
+.gemini/
+.firecrawl/

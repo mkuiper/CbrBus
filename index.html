@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Canberra Bus Headway Simulator & Optimizer</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="brand">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="10" width="20" height="8" rx="2" ry="2"></rect><path d="M6 6H18"></path><path d="M6 22V18"></path><path d="M18 22V18"></path></svg>
+                </div>
+                <div class="brand-text">
+                    <h1>CBR Bus Flow</h1>
+                    <p>Canberra Headway Simulator & Optimizer</p>
+                </div>
+            </div>
+
+            <div class="schedule-mode-selector">
+                <span class="label">TIMETABLE SOURCE</span>
+                <div class="toggle-container">
+                    <button id="btn-mode-theoretical" class="toggle-btn active">Theoretical</button>
+                    <button id="btn-mode-actual" class="toggle-btn">Actual Weekday</button>
+                </div>
+            </div>
+            
+            <div class="simulation-start-time">
+                <span class="label">START TIME</span>
+                <select id="start-time-picker" class="time-select">
+                    <option value="08:00" selected>08:00 AM</option>
+                    <option value="09:00">09:00 AM</option>
+                    <option value="10:00">10:00 AM</option>
+                    <option value="11:00">11:00 AM</option>
+                </select>
+            </div>
+            
+            <div class="simulation-time-display">
+                <span class="label">SIM TIME</span>
+                <span id="sim-time" class="time-value">08:00:00</span>
+                <span id="sim-day" class="day-value">MON</span>
+            </div>
+
+            <div class="simulation-controls">
+                <button id="btn-play-pause" class="ctrl-btn active" title="Play/Pause">
+                    <svg id="icon-play" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                    <svg id="icon-pause" viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+                    <span id="txt-play-pause">Pause</span>
+                </button>
+                <div class="speed-selector">
+                    <button class="speed-btn" data-speed="1">1x</button>
+                    <button class="speed-btn active" data-speed="5">5x</button>
+                    <button class="speed-btn" data-speed="15">15x</button>
+                    <button class="speed-btn" data-speed="60">60x</button>
+                </div>
+            </div>
+
+            <div class="global-metric">
+                <div class="metric-info">
+                    <span class="label">NETWORK REGULARITY</span>
+                    <span id="global-regularity-value" class="value">--%</span>
+                </div>
+                <div class="metric-bar-container">
+                    <div id="global-regularity-bar" class="metric-bar" style="width: 0%"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN LAYOUT -->
+        <main class="app-body">
+            
+            <!-- LEFT PANEL: ROUTES & INPUTS -->
+            <section class="panel side-panel left-panel">
+                <div class="panel-header">
+                    <h2>Rapid & Local Routes</h2>
+                    <span class="badge" id="route-count">0 Routes</span>
+                </div>
+                
+                <div class="panel-scroll-content">
+                    <div class="route-list" id="routes-container">
+                        <!-- Dynamic Route Cards Go Here -->
+                    </div>
+                </div>
+
+                <div class="panel-footer actions-footer">
+                    <button id="btn-optimize" class="action-btn primary-btn">
+                        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                        Optimize Headways
+                    </button>
+                    <div style="display: flex; gap: 8px; width: 100%;">
+                        <button id="btn-reset" class="action-btn secondary-btn" style="flex: 1;" title="Reset Simulation">
+                            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+                            Reset
+                        </button>
+                        <button id="btn-export-configs" class="action-btn secondary-btn" style="flex: 1;" title="Export Configurations">
+                            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                            Export
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CENTER: MAP VISUALIZATION -->
+            <section class="map-container">
+                <div id="map-canvas"></div>
+                
+                <div class="map-overlay-legend">
+                    <div class="legend-title">Highlight Route</div>
+                    <div class="route-filter-container" style="margin-bottom: 10px;">
+                        <select id="route-highlight-select" class="legend-select">
+                            <option value="all">Show All Routes</option>
+                            <option value="R2">R2 Rapid (Green)</option>
+                            <option value="R3">R3 Rapid (Yellow)</option>
+                            <option value="R4">R4 Rapid (Blue)</option>
+                            <option value="R6">R6 Rapid (Purple)</option>
+                            <option value="56">56 Local (Navy)</option>
+                        </select>
+                    </div>
+                    <div class="legend-title" style="border-top: 1px solid var(--border-color); padding-top: 8px; margin-top: 8px;">Routes Key</div>
+                    <div class="legend-items" style="margin-bottom: 8px;">
+                        <div class="legend-item"><span class="legend-dot" style="background-color: #009639;"></span> R2 Rapid</div>
+                        <div class="legend-item"><span class="legend-dot" style="background-color: #eab308;"></span> R3 Rapid</div>
+                        <div class="legend-item"><span class="legend-dot" style="background-color: #3b82f6;"></span> R4 Rapid</div>
+                        <div class="legend-item"><span class="legend-dot" style="background-color: #7a2b82;"></span> R6 Rapid</div>
+                        <div class="legend-item"><span class="legend-dot" style="background-color: #005ea6;"></span> 56 Local</div>
+                        <div class="legend-item"><span class="legend-dot" style="background-color: #cbd5e1;"></span> Shared Road</div>
+                    </div>
+                    <div class="legend-title" style="border-top: 1px solid var(--border-color); padding-top: 8px; margin-top: 8px;">Alerts</div>
+                    <div class="legend-items">
+                        <div class="legend-item"><span class="legend-dot red-pulse"></span> Bunched Corridor (&lt;60%)</div>
+                    </div>
+                </div>
+
+                <div class="map-instruction">
+                    <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                    Click on any corridor (road line) or stop (circle) to inspect details.
+                </div>
+            </section>
+
+            <!-- RIGHT PANEL: INSPECTOR & STATS -->
+            <section class="panel side-panel right-panel">
+                <div id="inspector-placeholder" class="panel-placeholder">
+                    <svg viewBox="0 0 24 24" width="48" height="48" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                    <h3>No Corridor Selected</h3>
+                    <p>Click a corridor on the map to inspect its live headway distribution and scheduling alignment.</p>
+                </div>
+
+                <div id="inspector-content" class="panel-scroll-content hidden">
+                    <!-- Corridor Info -->
+                    <div class="inspector-section">
+                        <div class="corridor-header">
+                            <span class="inspector-meta" id="inspect-type">CORRIDOR</span>
+                            <h2 id="inspect-title">Civic - Belconnen</h2>
+                            <p id="inspect-description">Connecting City Center and North-West Hub</p>
+                        </div>
+                    </div>
+
+                    <!-- Corridor Stats Grid -->
+                    <div class="inspector-section">
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <span class="stat-label">Regularity</span>
+                                <span id="inspect-regularity" class="stat-val text-green">--%</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-label">Avg Headway</span>
+                                <span id="inspect-avg-headway" class="stat-val">-- min</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-label">Buses/Hour</span>
+                                <span id="inspect-frequency" class="stat-val">--</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-label">Standard Dev</span>
+                                <span id="inspect-stddev" class="stat-val">-- min</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sharing Routes -->
+                    <div class="inspector-section">
+                        <h3>Shared by Routes</h3>
+                        <div id="inspect-sharing-routes" class="sharing-routes-list">
+                            <!-- Dynamically populated -->
+                        </div>
+                    </div>
+
+                    <!-- Spacing Timeline Visualization -->
+                    <div class="inspector-section">
+                        <h3>Live Arrival Spacing</h3>
+                        <div class="spacing-visualizer">
+                            <div class="spacing-track" id="spacing-timeline-track">
+                                <!-- Dots representing spacing -->
+                            </div>
+                            <div class="spacing-track-labels">
+                                <span>Older</span>
+                                <span>Recent Arrivals</span>
+                            </div>
+                        </div>
+                        <p class="section-hint">Evenly distributed dots indicate good headway coordination. Clustered dots indicate bunching.</p>
+                    </div>
+
+                    <!-- Arrival Board -->
+                    <div class="inspector-section">
+                        <h3>Upcoming Arrivals</h3>
+                        <div class="table-container">
+                            <table class="arrival-table">
+                                <thead>
+                                    <tr>
+                                        <th>Route</th>
+                                        <th>Direction</th>
+                                        <th>ETA</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inspect-arrival-list">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Stop Coordinates Editor (visible only for stops) -->
+                    <div id="inspector-node-editor" class="inspector-section hidden" style="border-top: 1px solid var(--border-color); padding-top: 16px;">
+                        <h3>Edit Stop Location</h3>
+                        <div class="editor-row">
+                            <label for="edit-node-name">Stop Name</label>
+                            <input type="text" id="edit-node-name" class="editor-input" />
+                        </div>
+                        <div class="editor-row">
+                            <label for="edit-node-lat">Latitude</label>
+                            <input type="number" id="edit-node-lat" step="0.0001" class="editor-input" />
+                        </div>
+                        <div class="editor-row">
+                            <label for="edit-node-lng">Longitude</label>
+                            <input type="number" id="edit-node-lng" step="0.0001" class="editor-input" />
+                        </div>
+                        <button id="btn-save-node" class="editor-btn">Update Location</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Optimization Results Modal Overlay -->
+    <div id="opt-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Headway Optimization Complete</h2>
+                <button id="btn-close-modal" class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>The scheduler shifted departure offsets to minimize bunching on shared road corridors. Here is the result:</p>
+                <div class="opt-results-compare">
+                    <div class="compare-card">
+                        <span class="compare-label">BEFORE</span>
+                        <span id="opt-before-val" class="compare-val text-red">52%</span>
+                        <span class="compare-desc">Uneven service gaps</span>
+                    </div>
+                    <div class="compare-arrow">&rarr;</div>
+                    <div class="compare-card">
+                        <span class="compare-label">AFTER</span>
+                        <span id="opt-after-val" class="compare-val text-green">89%</span>
+                        <span class="compare-desc">Optimized spacing</span>
+                    </div>
+                </div>
+                <h3>Schedule Shifts Applied:</h3>
+                <div class="table-container">
+                    <table class="shifts-table">
+                        <thead>
+                            <tr>
+                                <th>Route</th>
+                                <th>Old Offset</th>
+                                <th>New Offset</th>
+                                <th>Shift</th>
+                            </tr>
+                        </thead>
+                        <tbody id="opt-shifts-list">
+                            <!-- Shifts list -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="btn-apply-opt" class="action-btn primary-btn">Apply & Resume Simulation</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONFIG EXPORT MODAL -->
+    <div id="export-modal" class="modal-overlay hidden">
+        <div class="modal-content glass-panel" style="width: 700px;">
+            <div class="modal-header">
+                <h2>Export Configurations</h2>
+                <button id="btn-close-export" class="close-btn">&times;</button>
+            </div>
+            <div class="modal-tabs">
+                <button class="tab-btn active" data-tab="nodes">nodes.json</button>
+                <button class="tab-btn" data-tab="links">links.json</button>
+                <button class="tab-btn" data-tab="routes">routes.json</button>
+                <button class="tab-btn" data-tab="timetables">timetables.json</button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px;">
+                    Copy this text or click download to update your local files in the <code style="font-family: var(--font-mono); color: #ffffff;">data/</code> directory.
+                </p>
+                <textarea id="export-textarea" class="export-area" readonly></textarea>
+            </div>
+            <div class="modal-footer">
+                <button id="btn-copy-config" class="action-btn primary-btn" style="width: auto; padding: 10px 20px;">Copy to Clipboard</button>
+                <button id="btn-download-config" class="action-btn secondary-btn" style="width: auto; padding: 10px 20px;">Download File</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
