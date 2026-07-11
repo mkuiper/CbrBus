@@ -835,6 +835,13 @@ function updateMapCorridorColors() {
             }
         }
     });
+
+    // Return paths are deliberately drawn above every solid corridor. Without
+    // this, a later route (notably route 56 at Kingston) can hide R6's dashed
+    // Eyre Street return alignment even though buses follow the right shape.
+    Object.values(mapLayers.returnPolylines).forEach(polyline => {
+        if (polyline) polyline.bringToFront();
+    });
 }
 
 // ----------------------------------------------------
