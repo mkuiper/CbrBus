@@ -16,3 +16,5 @@ db.json
 *.log
 .gemini/
 .firecrawl/
+__pycache__/
+*.pyc

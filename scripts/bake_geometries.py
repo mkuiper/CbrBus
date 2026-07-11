@@ -48,15 +48,16 @@ def load_route_shapes(kml_path):
     return candidates
 
 
-def clip_shape(shape, start, end):
+def clip_shape(shape, start, end, anchor_start=True, anchor_end=True):
     start_index = nearest_index(shape, start)
     end_index = nearest_index(shape, end)
     if start_index <= end_index:
         clipped = shape[start_index:end_index + 1]
     else:
         clipped = list(reversed(shape[end_index:start_index + 1]))
-    # Preserve the configured node as the exact segment boundary.
-    return [start, *clipped, end]
+    # Most timing points are also exact visual boundaries. Direction-specific
+    # stops can opt out so a shared logical node does not create a fake spur.
+    return ([start] if anchor_start else []) + clipped + ([end] if anchor_end else [])
 
 
 def best_directional_shape(candidates, start, end):
@@ -101,8 +102,20 @@ def bake_geometries(kml_path=None):
             start_node, end_node = nodes[link["from"]], nodes[link["to"]]
             start = [start_node["lat"], start_node["lng"]]
             end = [end_node["lat"], end_node["lng"]]
-            geometry = clip_shape(best_directional_shape(shapes[route], start, end), start, end)
-            reverse_geometry = clip_shape(best_directional_shape(shapes[route], end, start), end, start)
+            geometry = clip_shape(
+                best_directional_shape(shapes[route], start, end),
+                start,
+                end,
+                link.get("anchorGeometryStart", True),
+                link.get("anchorGeometryEnd", True),
+            )
+            reverse_geometry = clip_shape(
+                best_directional_shape(shapes[route], end, start),
+                end,
+                start,
+                link.get("anchorReverseStart", True),
+                link.get("anchorReverseEnd", True),
+            )
             link["geometry"] = geometry
             link["reverseGeometry"] = reverse_geometry
             link["distance"] = round(sum(distance_metres(a, b) for a, b in zip(geometry, geometry[1:])) / 1000, 2)

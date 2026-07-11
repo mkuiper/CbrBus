@@ -19,6 +19,8 @@ Each physical link can contain both:
 - `geometry`: coordinates travelling from the link's `from` node to its `to` node.
 - `reverseGeometry`: coordinates travelling from `to` back to `from`.
 
+Links can set `anchorGeometryStart`, `anchorGeometryEnd`, `anchorReverseStart`, or `anchorReverseEnd` to `false` when a logical timing point uses different physical stops by direction. R6 at Kingston Shops uses this to keep outbound buses on Giles Street while return buses use Eyre Street.
+
 The two arrays are deliberately not assumed to be reversals. For example, R6 uses slightly different streets and turns around Kingston on its return journey toward the CBD. Bus animation selects the matching directional geometry automatically.
 
 The map draws `geometry` as the main corridor and overlays `reverseGeometry` with a finer dashed line. Moving buses use the matching directional shape.

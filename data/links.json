@@ -6315,6 +6315,7 @@
     "from": "Barton",
     "to": "Kingston_Shops",
     "sourceRoute": "6",
+    "anchorGeometryEnd": false,
     "geometry": [
       [
         -35.306076,
@@ -6591,13 +6592,9 @@
       [
         -35.315776,
         149.140154
-      ],
-      [
-        -35.316625,
-        149.141813
       ]
     ],
-    "distance": 2.14,
+    "distance": 1.96,
     "reverseGeometry": [
       [
         -35.316625,
@@ -6854,11 +6851,8 @@
     "from": "Kingston_Shops",
     "to": "Griffith",
     "sourceRoute": "6",
+    "anchorGeometryStart": false,
     "geometry": [
-      [
-        -35.316625,
-        149.141813
-      ],
       [
         -35.315776,
         149.140154
@@ -7136,7 +7130,7 @@
         149.142124
       ]
     ],
-    "distance": 2.22,
+    "distance": 2.04,
     "reverseGeometry": [
       [
         -35.328656,
