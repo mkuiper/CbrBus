@@ -54,9 +54,18 @@ let selectedElement = null; // { type: 'node'|'link', id: string }
 let map = null;
 let mapLayers = {
     polylines: {}, // Corridor ID -> L.polyline
+    returnPolylines: {}, // Corridor ID -> direction-specific return L.polyline
     stopMarkers: {}, // Stop ID -> L.circleMarker
     busMarkers: {} // Bus ID -> L.marker
 };
+
+function getLinkPolylines(linkId) {
+    return [mapLayers.polylines[linkId], mapLayers.returnPolylines[linkId]].filter(Boolean);
+}
+
+function setLinkStyle(linkId, style) {
+    getLinkPolylines(linkId).forEach(polyline => polyline.setStyle(style));
+}
 
 // ----------------------------------------------------
 // 3. Leaflet & Geographic Helper Functions
@@ -671,16 +680,28 @@ function initLeafletMap() {
             opacity: 0.8
         }).addTo(map);
 
+        // Show streets used only in the return direction as a finer dashed line.
+        const returnPoly = link.reverseGeometry
+            ? L.polyline(link.reverseGeometry, {
+                color: '#475569',
+                weight: 3,
+                opacity: 0.8,
+                dashArray: '4, 6'
+            }).addTo(map)
+            : null;
+
         // Hover highlight styles
         poly.on('mouseover', () => {
             if (!selectedElement || selectedElement.id !== link.id) {
-                poly.setStyle({ weight: 8, opacity: 1.0 });
+                setLinkStyle(link.id, { opacity: 1.0 });
+                poly.setStyle({ weight: 8 });
             }
         });
 
         poly.on('mouseout', () => {
             if (!selectedElement || selectedElement.id !== link.id) {
-                poly.setStyle({ weight: 5, opacity: 0.8 });
+                setLinkStyle(link.id, { opacity: 0.8 });
+                poly.setStyle({ weight: 5 });
             }
         });
 
@@ -688,7 +709,13 @@ function initLeafletMap() {
             selectElement('link', link.id);
         });
 
+        if (returnPoly) {
+            returnPoly.on('click', () => selectElement('link', link.id));
+            returnPoly.bindTooltip('Return direction', { sticky: true });
+        }
+
         mapLayers.polylines[link.id] = poly;
+        mapLayers.returnPolylines[link.id] = returnPoly;
     });
 
     // Draw Stops (Stations)
@@ -721,6 +748,8 @@ function selectElement(type, id) {
         if (selectedElement.type === 'link') {
             const poly = mapLayers.polylines[selectedElement.id];
             if (poly) poly.setStyle({ weight: 5, dashArray: null });
+            const returnPoly = mapLayers.returnPolylines[selectedElement.id];
+            if (returnPoly) returnPoly.setStyle({ weight: 3, dashArray: '4, 6' });
         } else {
             const stop = mapLayers.stopMarkers[selectedElement.id];
             if (stop) stop.setStyle({ radius: 7, color: '#3b82f6' });
@@ -733,6 +762,8 @@ function selectElement(type, id) {
     if (type === 'link') {
         const poly = mapLayers.polylines[id];
         if (poly) poly.setStyle({ weight: 8, dashArray: '8, 8' });
+        const returnPoly = mapLayers.returnPolylines[id];
+        if (returnPoly) returnPoly.setStyle({ weight: 6, dashArray: '3, 5' });
     } else {
         const stop = mapLayers.stopMarkers[id];
         if (stop) stop.setStyle({ radius: 10, color: '#ffffff' });
@@ -760,9 +791,11 @@ function updateMapCorridorColors() {
                 }
             }
             if (isOnPath) {
-                poly.setStyle({ color: routeObj.color, weight: 6, opacity: 1.0 });
+                setLinkStyle(link.id, { color: routeObj.color, opacity: 1.0 });
+                poly.setStyle({ weight: 6 });
             } else {
-                poly.setStyle({ color: '#1e293b', weight: 3, opacity: 0.3 }); // faded out
+                setLinkStyle(link.id, { color: '#1e293b', opacity: 0.3 });
+                poly.setStyle({ weight: 3 }); // faded out
             }
             return;
         }
@@ -778,7 +811,8 @@ function updateMapCorridorColors() {
             } else if (avgRegularity >= 50) {
                 statusColor = '#f59e0b'; // Moderate
             }
-            poly.setStyle({ color: statusColor, weight: 5, opacity: 0.8 });
+            setLinkStyle(link.id, { color: statusColor, opacity: 0.8 });
+            poly.setStyle({ weight: 5 });
         } else {
             // Routes Mode: Color-code dedicated corridors by route, and shared corridors in silver
             const sharing = ROUTES.filter(r => {
@@ -790,11 +824,14 @@ function updateMapCorridorColors() {
             });
 
             if (sharing.length === 0) {
-                poly.setStyle({ color: '#475569', weight: 5, opacity: 0.8 }); // default gray
+                setLinkStyle(link.id, { color: '#475569', opacity: 0.8 });
+                poly.setStyle({ weight: 5 }); // default gray
             } else if (sharing.length === 1) {
-                poly.setStyle({ color: sharing[0].color, weight: 5, opacity: 0.8 }); // single route color
+                setLinkStyle(link.id, { color: sharing[0].color, opacity: 0.8 });
+                poly.setStyle({ weight: 5 }); // single route color
             } else {
-                poly.setStyle({ color: '#cbd5e1', weight: 5, opacity: 0.8 }); // shared corridor (silver/light gray)
+                setLinkStyle(link.id, { color: '#cbd5e1', opacity: 0.8 });
+                poly.setStyle({ weight: 5 }); // shared corridor (silver/light gray)
             }
         }
     });
@@ -900,7 +937,7 @@ function updateInspectorPanel() {
         const link = PHYSICAL_LINKS.find(l => l.id === selectedElement.id);
         typeEl.textContent = 'ROAD CORRIDOR';
         titleEl.textContent = `${NODES[link.from].name} ↔ ${NODES[link.to].name}`;
-        descEl.textContent = `Distance: ${link.distance} km. Speed Limit: ${link.speedLimit} km/h. Snap-routed via OSRM.`;
+        descEl.textContent = `Distance: ${link.distance} km. Baked from official Transport Canberra route ${link.sourceRoute} geometry; dashed lines show return-only streets.`;
 
         regEl.parentNode.classList.remove('hidden');
         stdDevEl.parentNode.classList.remove('hidden');
