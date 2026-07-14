@@ -684,9 +684,9 @@ function initLeafletMap() {
         const returnPoly = link.reverseGeometry
             ? L.polyline(link.reverseGeometry, {
                 color: '#475569',
-                weight: 3,
-                opacity: 0.8,
-                dashArray: '4, 6'
+                weight: 4,
+                opacity: 0.95,
+                dashArray: '8, 5'
             }).addTo(map)
             : null;
 
@@ -749,7 +749,7 @@ function selectElement(type, id) {
             const poly = mapLayers.polylines[selectedElement.id];
             if (poly) poly.setStyle({ weight: 5, dashArray: null });
             const returnPoly = mapLayers.returnPolylines[selectedElement.id];
-            if (returnPoly) returnPoly.setStyle({ weight: 3, dashArray: '4, 6' });
+            if (returnPoly) returnPoly.setStyle({ weight: 4, dashArray: '8, 5' });
         } else {
             const stop = mapLayers.stopMarkers[selectedElement.id];
             if (stop) stop.setStyle({ radius: 7, color: '#3b82f6' });
@@ -835,6 +835,36 @@ function updateMapCorridorColors() {
             }
         }
     });
+
+    // Return paths are deliberately drawn above every solid corridor. Without
+    // this, a later route (notably route 56 at Kingston) can hide R6's dashed
+    // Eyre Street return alignment even though buses follow the right shape.
+    const highlightedRoute = ROUTES.find(route => route.id === routeFilter);
+    const isHighlightedLink = link => highlightedRoute && highlightedRoute.path.some((node, index, path) => {
+        if (index === path.length - 1) return false;
+        return (node === link.from && path[index + 1] === link.to) ||
+               (node === link.to && path[index + 1] === link.from);
+    });
+
+    // Local routes first, rapid routes next, and the actively highlighted route
+    // last. This keeps R6's Eyre Street track above route 56 where they overlap.
+    [...PHYSICAL_LINKS]
+        .sort((a, b) => {
+            const highlightDifference = Number(isHighlightedLink(a)) - Number(isHighlightedLink(b));
+            if (highlightDifference !== 0) return highlightDifference;
+            return Number(String(a.sourceRoute).length === 1) - Number(String(b.sourceRoute).length === 1);
+        })
+        .forEach(link => {
+            const polyline = mapLayers.returnPolylines[link.id];
+            if (polyline) polyline.bringToFront();
+        });
+
+    if (highlightedRoute) {
+        PHYSICAL_LINKS.filter(isHighlightedLink).forEach(link => {
+            const polyline = mapLayers.returnPolylines[link.id];
+            if (polyline) polyline.setStyle({ weight: 6, opacity: 1.0 });
+        });
+    }
 }
 
 // ----------------------------------------------------
